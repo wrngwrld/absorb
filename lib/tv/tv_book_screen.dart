@@ -11,6 +11,7 @@ import '../services/audio_player_service.dart';
 import '../services/ebook_cache.dart';
 import '../services/narrated_books.dart';
 import '../services/narration_service.dart';
+import '../utils/app_platform.dart';
 import '../widgets/ebook_router.dart';
 import 'tv_cover_tile.dart';
 import 'tv_browse.dart';
@@ -112,7 +113,9 @@ class _TvBookScreenState extends State<TvBookScreen> {
   Map<String, dynamic>? get _ebookFile => _item == null ? null : resolveEbookFile(_item);
 
   // Only the EPUB reader works with a remote; PDF, comic and Kindle files are touch only.
+  // Apple TV has no web view for the reader at all.
   bool get _epub {
+    if (AppPlatform.isTvos) return false;
     final file = _ebookFile;
     return file != null && ebookExtFromFile(file) == '.epub';
   }

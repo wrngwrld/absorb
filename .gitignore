@@ -87,3 +87,10 @@ packages/whisper_ggml_plus/pubspec.lock
 
 # Kotlin build session caches
 **/android/.kotlin/
+
+# Apple TV (tvos/): written by tvos/scripts/fetch_engine.sh, and your own
+# signing overrides.
+/tvos/Flutter/Generated.xcconfig
+/tvos/Flutter/Local.xcconfig
+/tvos/Runner.xcodeproj/project.xcworkspace/xcuserdata/
+/tvos/Runner.xcodeproj/xcuserdata/

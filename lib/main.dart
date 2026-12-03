@@ -54,6 +54,7 @@ import 'tv/tv_pair_screen.dart';
 import 'widgets/overlay_toast.dart';
 import 'services/wording.dart';
 import 'utils/app_platform.dart';
+import 'tvos/tvos_app.dart';
 import 'screens/login_screen.dart';
 import 'screens/app_shell.dart';
 import 'widgets/auth_loading_screen.dart';
@@ -242,7 +243,7 @@ Future<void> applyAppearanceFromPrefs() async {
 /// pinned to portrait; otherwise all orientations are allowed (the default).
 /// Safe to call any time the setting changes.
 Future<void> applyOrientationLock() async {
-  if (AppPlatform.lacksPhonePlugins) return;
+  if (AppPlatform.lacksPhoneExtras) return;
   final lock = await PlayerSettings.getLockPortrait();
   await SystemChrome.setPreferredOrientations(lock
       ? const [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]
@@ -261,6 +262,7 @@ void main(List<String> args) async {
   if (runWebViewTitleBarWidget(args)) return;
   if (!AppPlatform.isWeb) HttpOverrides.global = _CertOverrides();
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  TvosApp.init();
   ReadListenSync.instance.start();
   WindowsMediaControls.instance.start();
   BookOrbitApiService.placeReadingSpot = NarrationService.readingSpotSeconds;
@@ -272,13 +274,13 @@ void main(List<String> args) async {
   try {
     await NarratedBooks.load().timeout(const Duration(seconds: 2));
   } catch (_) {}
-  final setupLinkStream = AppPlatform.lacksPhonePlugins ? null : AppLinks().uriLinkStream;
+  final setupLinkStream = AppPlatform.lacksPhoneExtras ? null : AppLinks().uriLinkStream;
 
   // These calls use platform channels that require an Activity. When Android
   // Auto cold-starts the app for the MediaBrowserService, no Activity exists
   // and these calls can hang forever - blocking runApp() and freezing on the
   // splash screen. Wrap in try-catch with a timeout so we always reach runApp().
-  if (!AppPlatform.lacksPhonePlugins) {
+  if (!AppPlatform.lacksPhoneExtras) {
     try {
       FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
     } catch (_) {}
@@ -357,7 +359,7 @@ void main(List<String> args) async {
   };
 
   // Remove native splash — Flutter will render the AuthGate splash immediately
-  if (!AppPlatform.lacksPhonePlugins) {
+  if (!AppPlatform.lacksPhoneExtras) {
     try {
       FlutterNativeSplash.remove();
     } catch (_) {}
@@ -538,6 +540,9 @@ class AbsorbApp extends StatelessWidget {
               debugShowCheckedModeBanner: false,
               scrollBehavior:
                   AppPlatform.lacksPhonePlugins ? const _AppScrollBehavior() : null,
+              // Apple TV: the Siri Remote's Menu is Back, as Android's back.
+              shortcuts: TvosMenu.shortcuts,
+              actions: TvosMenu.actions(rootNavigatorKey),
               // On a TV the arrows move between controls; a slider only takes
               // them after OK, instead of keeping every arrow once reached.
               // Material's focus highlight is a faint wash, invisible from
@@ -936,7 +941,7 @@ class _AuthGateState extends State<AuthGate> {
 
     // Downloads must be loaded before the audio handler so getChildren()
     // can serve the Android Auto browse tree immediately.
-    if (!AppPlatform.lacksPhonePlugins) {
+    if (!AppPlatform.lacksPhoneExtras) {
       debugPrint('[Init] DownloadService... (${sw.elapsedMilliseconds}ms)');
       try {
         await DownloadService().init().timeout(const Duration(seconds: 8));
@@ -958,7 +963,7 @@ class _AuthGateState extends State<AuthGate> {
     // the UI has bootstrapped the current item) through the existing
     // home-widget restore path. Registered as a static callback to avoid a
     // circular import between AudioPlayerService and HomeWidgetService.
-    if (!AppPlatform.lacksPhonePlugins) {
+    if (!AppPlatform.lacksPhoneExtras) {
       AudioPlayerService.onColdStartPlayRequested =
           HomeWidgetService().resumeLastPlayedIfAvailable;
       // A headset press may have cold-launched this process into the background
@@ -1003,7 +1008,7 @@ class _AuthGateState extends State<AuthGate> {
         // Pre-populate Android Auto browse tree in background.
         Future.microtask(() => AndroidAutoService().refresh());
       }
-      if (AppPlatform.isIOS) {
+      if (AppPlatform.isIOS && !AppPlatform.isTvos) {
         // Initialize CarPlay browse tree.
         CarPlayService().init();
       }
@@ -1011,7 +1016,7 @@ class _AuthGateState extends State<AuthGate> {
         // Initialize homescreen widget
         await HomeWidgetService().init();
       }
-      if (AppPlatform.isIOS) {
+      if (AppPlatform.isIOS && !AppPlatform.isTvos) {
         // Siri requests wait on this; a Siri launch reaches it headless.
         await SiriService().init();
       }
@@ -1042,9 +1047,12 @@ class _AuthGateState extends State<AuthGate> {
     }
 
     if (AppPlatform.isTv) {
-      return auth.isAuthenticated
-          ? TvShell(key: ValueKey(UserAccountService().activeScopeKey))
-          : const TvPairScreen();
+      if (auth.isAuthenticated) {
+        return TvShell(key: ValueKey(UserAccountService().activeScopeKey));
+      }
+      // Signed out, nothing of the account stays on the Apple TV home screen.
+      TvosTopShelf.instance.clear();
+      return const TvosMenuRoot(atRoot: true, child: TvPairScreen());
     }
 
     if (auth.isAuthenticated || auth.isSignedOut) {

@@ -1262,7 +1262,7 @@ packages:
     source: hosted
     version: "2.4.13"
   shared_preferences_foundation:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: shared_preferences_foundation
       sha256: "6a52cfcdaeac77cad8c97b539ff688ccfc458c007b4db12be584fbe5c0e49e03"
@@ -1403,7 +1403,7 @@ packages:
     source: hosted
     version: "2.5.6"
   sqflite_darwin:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: sqflite_darwin
       sha256: "279832e5cde3fe99e8571879498c9211f3ca6391b0d818df4e17d9fff5c6ccb3"
