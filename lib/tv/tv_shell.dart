@@ -21,6 +21,7 @@ import 'tv_library_screen.dart';
 import 'tv_now_playing_bar.dart';
 import 'tv_pair_screen.dart';
 import 'tv_search_screen.dart';
+import '../tvos/tvos_app.dart';
 
 enum _TvTab { home, library, search, settings }
 
@@ -50,6 +51,7 @@ class _TvShellState extends State<TvShell> {
     RemoteOk.globalHold = _openPlaying;
     TvAutoNight.start();
     TvPip.start();
+    TvosTopShelf.instance.attach(context.read<LibraryProvider>(), context.read<AuthProvider>());
   }
 
   /// Hold OK anywhere: straight to the player for the book playing.
@@ -100,6 +102,7 @@ class _TvShellState extends State<TvShell> {
   void dispose() {
     tvPlayerRequest.removeListener(_onPlayRequest);
     tvFocusTabs.removeListener(_focusTabs);
+    TvosTopShelf.instance.detach();
     if (RemoteOk.globalHold == _openPlaying) RemoteOk.globalHold = null;
     for (final n in _tabFocus.values) {
       n.dispose();
@@ -298,7 +301,13 @@ class _TvShellState extends State<TvShell> {
       ),
     };
 
-    return PopScope(
+    // On Apple TV, Menu from Home with the player closed goes to the TV's
+    // home screen; anywhere else it is Back.
+    return ValueListenableBuilder<bool>(
+      valueListenable: tvPlayerOpen,
+      builder: (context, playerOpen, child) =>
+          TvosMenuRoot(atRoot: _tab == _TvTab.home && !playerOpen, child: child!),
+      child: PopScope(
       canPop: false,
       onPopInvokedWithResult: _onBack,
       child: Scaffold(
@@ -396,6 +405,7 @@ class _TvShellState extends State<TvShell> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

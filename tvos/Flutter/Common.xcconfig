@@ -1,0 +1,28 @@
+// Settings shared by Debug and Release of the tvOS Runner.
+#include "Generated.xcconfig"
+
+SDKROOT = appletvos
+SUPPORTED_PLATFORMS = appletvos appletvsimulator
+TARGETED_DEVICE_FAMILY = 3
+TVOS_DEPLOYMENT_TARGET = 15.0
+
+// The tvOS engine's simulator Flutter.framework is arm64 only.
+EXCLUDED_ARCHS[sdk=appletvsimulator*] = x86_64
+
+OTHER_LDFLAGS = $(inherited) -framework Flutter
+FRAMEWORK_SEARCH_PATHS = $(inherited) $(BUILT_PRODUCTS_DIR)
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks
+
+// Native sources shared with the iPhone app and the vendored audio_service.
+HEADER_SEARCH_PATHS = $(inherited) $(SRCROOT)/Runner $(SRCROOT)/../ios/Runner/Audio $(SRCROOT)/../packages/audio_service/darwin/audio_service/Sources/audio_service/include/audio_service $(SRCROOT)/Runner/Plugins/audio_session/include
+GCC_PREPROCESSOR_DEFINITIONS = $(inherited) AUDIO_SESSION_MICROPHONE=0
+CLANG_ENABLE_OBJC_ARC = YES
+SWIFT_OBJC_BRIDGING_HEADER = Runner/Runner-Bridging-Header.h
+
+// Identity. Override in tvos/Flutter/Local.xcconfig (not committed) to sign
+// with your own team, e.g.:
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   ABSORB_BUNDLE_ID = com.example.absorb.tv
+ABSORB_BUNDLE_ID = com.barnabas.absorb.tv
+ABSORB_APP_GROUP = group.$(ABSORB_BUNDLE_ID)
+#include? "Local.xcconfig"
