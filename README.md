@@ -86,6 +86,7 @@ A few of these are only in the pre-release builds so far.
 
 **Other devices**
 - Android Auto and Apple CarPlay, plus a big-button car mode for cars without either
+- Apple TV: a native tvOS app made for the Siri Remote (this fork, see [Apple TV](#apple-tv))
 - Wear OS app: controls, chapters, bookmarks, sleep timer and downloads on the watch
 - Chromecast (Android)
 - Home screen widgets on Android and iOS, and Siri on iPhone
@@ -113,6 +114,12 @@ A few of these are only in the pre-release builds so far.
 - **Sideloading on iOS**: pre-releases include an `.ipa` if you use AltStore, Sideloadly and the like. TestFlight is easier for most people.
 - **Windows**: download the `windows-setup.exe` from a release and run it.
 - **Wear OS and Android TV**: see their sections below.
+
+## Apple TV
+
+This fork runs Absorb on Apple TV, with screens made for the Siri Remote in the style of the Apple TV and Music apps: a floating tab bar (Home, Library, Search, Settings), a Home with the book you're on and your shelves, a Library of books, series, authors and lists, book and podcast pages, and a Now Playing screen with chapters, scrubbing, speed, sleep timer and bookmarks. Sign in by scanning a QR code with the Absorb phone app, or type the details on the TV. The Top Shelf shows Continue Listening.
+
+It isn't on the App Store. Build it yourself or make an unsigned `.ipa` to sideload; the steps, and what isn't on Apple TV (downloads, the ebook reader, CarPlay and Siri), are in [`tvos/README.md`](tvos/README.md). It needs tvOS 15 or newer.
 
 ## Android Auto
 
@@ -184,7 +191,7 @@ Absorb is translated by the community on [Crowdin](https://crowdin.com/project/a
 ## Requirements
 
 - An [Audiobookshelf](https://www.audiobookshelf.org/) or [BookOrbit](https://bookorbit.app) server
-- Android 7.0+, iOS 16+, or Windows 10 or 11
+- Android 7.0+, iOS 16+, or Windows 10 or 11, or tvOS 15+ (Apple TV, built from source)
 
 ## Help
 

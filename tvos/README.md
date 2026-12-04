@@ -69,47 +69,41 @@ native side for.
 - Menu is Back inside the app. From Home, with the player closed, it goes to
   the Apple TV home screen and audio keeps playing.
 
-## Native Apple TV UI (branch tvos-native-ui)
+## The Apple TV screens
 
-On Apple TV, the signed-in app runs on its own screens in `lib/tvos/ui/`, made to look like
-Apple Music and the TV app. Android TV keeps `lib/tv/`. `lib/main.dart` picks `TvosShell` on tvOS.
+On Apple TV the signed-in app runs on its own screens in `lib/tvos/ui/`, made to look like the
+Apple TV and Music apps. Android TV keeps `lib/tv/`; `lib/main.dart` picks `TvosShell` on tvOS.
 
-- `tvos_theme.dart`: colours, the SF type scale and tvOS insets.
-- `tvos_backdrop.dart`: the cover blurred full screen behind each page (a tiny copy, stretched).
-- `tvos_focus.dart`: `TvosFocusable` (lift, shadow, and tilt plus glare toward the thumb on the
-  touch surface, from `TvosRemote.touch`) and `TvosButton` (glass that turns white when focused).
-- `tvos_common.dart`: cover cards, progress bars, item info, and `showTvosChoice` (frosted menus).
-- `tvos_shell.dart`: the floating tab bar, which hides on scroll, plus the Now Playing and
-  library pills. Menu goes from a page to the tab bar, then to Home, then to the Apple TV
-  home screen.
-- `home/tvos_home.dart`: the hero (the focused book, with Resume, Chapters and Details) above
-  shelves (Continue Listening plus the server's book and episode shelves).
-- `now_playing/tvos_now_playing.dart`: the cover, chapter list, scrubber, transport, speed,
-  sleep timer, bookmark and details.
+| Screen | Where |
+| --- | --- |
+| Look: colours, SF type, tvOS insets | `tvos_theme.dart` |
+| Blurred cover backdrop behind each page | `tvos_backdrop.dart` |
+| Focus: lift, shadow, tilt and glare toward the thumb (`TvosFocusable`), glass buttons (`TvosButton`) | `tvos_focus.dart` |
+| Cover cards, progress bars, item info, frosted menus (`showTvosChoice`) | `tvos_common.dart` |
+| Floating tab bar that hides on scroll, Now Playing and library pills; Menu goes page → bar → Home → Apple TV home screen | `tvos_shell.dart` |
+| Home: the focused book as a hero, above Continue Listening and the server's shelves | `home/tvos_home.dart` |
+| Library: books (paged, sortable), series, authors, lists | `library/tvos_library.dart` |
+| Book and podcast pages, and the series, author and list grids | `book/tvos_book_page.dart` |
+| Search | `search/tvos_search.dart` |
+| Settings: accounts, skip lengths, speed, rewind, sleep timer, night mode | `settings/tvos_settings.dart` |
+| Sign-in: QR pairing and typed sign-in | `signin/tvos_signin.dart` |
+| Now Playing: chapters, scrubber (swipe to scrub), transport, speed, sleep timer, bookmark | `now_playing/tvos_now_playing.dart` |
+
+Sign-in, the keyboard and the book page reuse the Android TV logic and draw differently on tvOS:
+`TvPairScreen` and `TvLoginScreen` hand drawing to `signin/tvos_signin.dart`, `tv_keyboard.dart`
+draws large frosted keys, and `openTvBook` opens the new book page.
 
 Debug builds start a loopback remote for driving the simulator from a script:
 `curl localhost:9779/press/down,down,select` (keys: up, down, left, right, select, menu,
-playpause). See `lib/tvos/tvos_debug_remote.dart`.
+playpause) and `curl localhost:9779/swipe/300` for a horizontal swipe on the touch surface.
+See `lib/tvos/tvos_debug_remote.dart`.
 
-Status:
-- Milestone 1 (shell, focus, backdrop, Home, Now Playing): done and checked in the simulator.
-- Milestone 2 (Library, book and podcast details): done, checked in the simulator except podcast
-  episodes. `library/tvos_library.dart` (books grid with paging and sort, series, authors, lists),
-  `book/tvos_book_page.dart` (details page, episode list, series/author/list grids). `openTvBook`
-  redirects to the new page on tvOS. Search and Settings still show the Android TV pages
-  (`_OldPage` in the shell).
-- Milestone 3 (Search, Settings, Sign-in): done, checked in the simulator (not typing a real
-  sign-in). `search/tvos_search.dart`, `settings/tvos_settings.dart` and
-  `signin/tvos_signin.dart` (the QR pairing view and the typed sign-in view; the old
-  `TvPairScreen` and `TvLoginScreen` keep their logic and hand drawing to these on tvOS).
-  The on-screen keyboard is still the Android TV one (`lib/tv/tv_keyboard.dart`).
-- Milestone 4 (polish and a device pass): partly done.
-  - Done: the keyboard in an Apple TV style (`lib/tv/tv_keyboard.dart` draws large frosted keys on
-    tvOS only), swipe-to-scrub on the scrubber (`TvosRemote.scrub`; written, not yet seen working
-    because it needs a book playing), and a fix so down from the tab bar reaches the search box.
-  - Still to do: a pass on a real Apple TV; check that the Top Shelf deep link opens the new player.
-  - Left as is: the new `tv*` strings exist in English only, like every other `tv*` string in the
-    app, so other languages show English for them.
+Known gaps:
+- The Top Shelf deep link has not been checked against the new player.
+- The `tv*` strings exist in English only, like every other `tv*` string in the app, so other
+  languages show English for them.
+- Podcast episodes, bookmarks and the speed and sleep menus were written but not exercised in the
+  simulator.
 
 ## Not on Apple TV
 
