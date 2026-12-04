@@ -98,9 +98,14 @@ Status:
   `book/tvos_book_page.dart` (details page, episode list, series/author/list grids). `openTvBook`
   redirects to the new page on tvOS. Search and Settings still show the Android TV pages
   (`_OldPage` in the shell).
-- Milestone 3 (Search, Settings, Sign-in): to do.
+- Milestone 3 (Search, Settings, Sign-in): done, checked in the simulator (not typing a real
+  sign-in). `search/tvos_search.dart`, `settings/tvos_settings.dart` and
+  `signin/tvos_signin.dart` (the QR pairing view and the typed sign-in view; the old
+  `TvPairScreen` and `TvLoginScreen` keep their logic and hand drawing to these on tvOS).
+  The on-screen keyboard is still the Android TV one (`lib/tv/tv_keyboard.dart`).
 - Milestone 4 (polish and a device pass): to do. Open items:
   - "Continue", "Play" and "left" are untranslated in some languages (existing tv* strings).
+  - A keyboard in the Apple TV style (or the system keyboard) in place of `tv_keyboard.dart`.
   - Swipe-to-scrub on the scrubber.
   - Check that the Top Shelf deep link opens the new player.
 
