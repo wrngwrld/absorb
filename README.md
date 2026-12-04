@@ -3,7 +3,14 @@
 This is a fork of [Absorb](https://github.com/pounat/absorb), an audiobookshelf client by Nathan Poulson. This README covers only what the fork adds: a native tvOS app. For everything else (features, installing the phone apps, translations, Android Auto), see the [upstream README](https://github.com/pounat/absorb#readme).
 
 <p align="center">
-  <img src="screenshots/tvos/home.png" width="720" alt="Absorb on Apple TV: the Home screen">
+  <img src="screenshots/tvos/home.png" width="400" alt="Home">
+  &nbsp;
+  <img src="screenshots/tvos/library.png" width="400" alt="Library">
+</p>
+<p align="center">
+  <img src="screenshots/tvos/detail.png" width="400" alt="Book page">
+  &nbsp;
+  <img src="screenshots/tvos/now-playing.png" width="400" alt="Now Playing">
 </p>
 
 ## Apple TV
