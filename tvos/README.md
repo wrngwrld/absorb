@@ -69,6 +69,38 @@ native side for.
 - Menu is Back inside the app. From Home, with the player closed, it goes to
   the Apple TV home screen and audio keeps playing.
 
+## Native Apple TV UI (branch tvos-native-ui)
+
+On Apple TV, the signed-in app runs on its own screens in `lib/tvos/ui/`, made to look like
+Apple Music and the TV app. Android TV keeps `lib/tv/`. `lib/main.dart` picks `TvosShell` on tvOS.
+
+- `tvos_theme.dart`: colours, the SF type scale and tvOS insets.
+- `tvos_backdrop.dart`: the cover blurred full screen behind each page (a tiny copy, stretched).
+- `tvos_focus.dart`: `TvosFocusable` (lift, shadow, and tilt plus glare toward the thumb on the
+  touch surface, from `TvosRemote.touch`) and `TvosButton` (glass that turns white when focused).
+- `tvos_common.dart`: cover cards, progress bars, item info, and `showTvosChoice` (frosted menus).
+- `tvos_shell.dart`: the floating tab bar, which hides on scroll, plus the Now Playing and
+  library pills. Menu goes from a page to the tab bar, then to Home, then to the Apple TV
+  home screen.
+- `home/tvos_home.dart`: the hero (the focused book, with Resume, Chapters and Details) above
+  shelves (Continue Listening plus the server's book and episode shelves).
+- `now_playing/tvos_now_playing.dart`: the cover, chapter list, scrubber, transport, speed,
+  sleep timer, bookmark and details.
+
+Debug builds start a loopback remote for driving the simulator from a script:
+`curl localhost:9779/press/down,down,select` (keys: up, down, left, right, select, menu,
+playpause). See `lib/tvos/tvos_debug_remote.dart`.
+
+Status:
+- Milestone 1 (shell, focus, backdrop, Home, Now Playing): done and checked in the simulator.
+- Milestone 2 (Library, book and podcast details): to do. Library, Search and Settings still
+  show the Android TV pages (`_OldPage` in the shell), and Details opens `TvBookScreen`.
+- Milestone 3 (Search, Settings, Sign-in): to do.
+- Milestone 4 (polish and a device pass): to do. Open items:
+  - "Continue", "Play" and "left" are untranslated in some languages (existing tv* strings).
+  - Swipe-to-scrub on the scrubber.
+  - Check that the Top Shelf deep link opens the new player.
+
 ## Not on Apple TV
 
 Downloads and offline play (tvOS only allows a cache that the system may
