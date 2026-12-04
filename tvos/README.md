@@ -103,11 +103,13 @@ Status:
   `signin/tvos_signin.dart` (the QR pairing view and the typed sign-in view; the old
   `TvPairScreen` and `TvLoginScreen` keep their logic and hand drawing to these on tvOS).
   The on-screen keyboard is still the Android TV one (`lib/tv/tv_keyboard.dart`).
-- Milestone 4 (polish and a device pass): to do. Open items:
-  - "Continue", "Play" and "left" are untranslated in some languages (existing tv* strings).
-  - A keyboard in the Apple TV style (or the system keyboard) in place of `tv_keyboard.dart`.
-  - Swipe-to-scrub on the scrubber.
-  - Check that the Top Shelf deep link opens the new player.
+- Milestone 4 (polish and a device pass): partly done.
+  - Done: the keyboard in an Apple TV style (`lib/tv/tv_keyboard.dart` draws large frosted keys on
+    tvOS only), swipe-to-scrub on the scrubber (`TvosRemote.scrub`; written, not yet seen working
+    because it needs a book playing), and a fix so down from the tab bar reaches the search box.
+  - Still to do: a pass on a real Apple TV; check that the Top Shelf deep link opens the new player.
+  - Left as is: the new `tv*` strings exist in English only, like every other `tv*` string in the
+    app, so other languages show English for them.
 
 ## Not on Apple TV
 

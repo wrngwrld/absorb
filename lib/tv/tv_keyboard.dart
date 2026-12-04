@@ -1,6 +1,10 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../tvos/ui/tvos_theme.dart';
+import '../utils/app_platform.dart';
 import 'tv_focus_ring.dart';
 
 /// How the keyboard was left.
@@ -35,7 +39,7 @@ Future<TvKeyboardResult> showTvKeyboard(
   final result = await showGeneralDialog<TvKeyboardResult>(
     context: context,
     barrierDismissible: false,
-    barrierColor: Colors.black38,
+    barrierColor: AppPlatform.isTvos ? const Color(0x73000000) : Colors.black38,
     transitionDuration: const Duration(milliseconds: 140),
     pageBuilder: (_, __, ___) => _TvKeyboard(
       controller: controller,
@@ -120,7 +124,7 @@ class _TvKeyboardState extends State<_TvKeyboard> {
   Widget _row(String id, List<_Key Function(FocusNode node, FocusNode? left, FocusNode? right)> keys) {
     final nodes = [for (var i = 0; i < keys.length; i++) _node('$id-$i')];
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: EdgeInsets.only(bottom: AppPlatform.isTvos ? 12 : 6),
       child: Row(children: [
         for (var i = 0; i < keys.length; i++)
           keys[i](nodes[i], i == 0 ? nodes.last : null, i == keys.length - 1 ? nodes.first : null),
@@ -184,15 +188,12 @@ class _TvKeyboardState extends State<_TvKeyboard> {
         alignment: Alignment.bottomCenter,
         child: Padding(
           padding: const EdgeInsets.only(bottom: 14),
-          child: Material(
-            color: cs.surfaceContainer,
-            elevation: 12,
-            borderRadius: BorderRadius.circular(24),
+          child: _Panel(
             child: SizedBox(
               // Small enough that a search's results still show above it.
-              width: 620,
+              width: AppPlatform.isTvos ? 1240 : 620,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+                padding: AppPlatform.isTvos ? const EdgeInsets.fromLTRB(28, 28, 28, 20) : const EdgeInsets.fromLTRB(12, 12, 12, 6),
                 child: Focus(
                   onKeyEvent: _onKey,
                   skipTraversal: true,
@@ -203,17 +204,24 @@ class _TvKeyboardState extends State<_TvKeyboard> {
                       children: [
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: AppPlatform.isTvos
+                              ? const EdgeInsets.symmetric(horizontal: 26, vertical: 16)
+                              : const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                          margin: EdgeInsets.only(bottom: AppPlatform.isTvos ? 22 : 10),
                           decoration: BoxDecoration(
-                            color: cs.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(14),
+                            color: AppPlatform.isTvos ? const Color(0x2EFFFFFF) : cs.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(AppPlatform.isTvos ? 20 : 14),
                           ),
                           child: Text(
                             shown.isEmpty ? (widget.hint ?? ' ') : '$shown▏',
                             maxLines: widget.multiline ? 3 : 1,
                             overflow: TextOverflow.ellipsis,
-                            style: tt.titleMedium?.copyWith(color: shown.isEmpty ? cs.onSurfaceVariant : cs.onSurface),
+                            style: AppPlatform.isTvos
+                                ? TvosTheme.body.copyWith(
+                                    fontSize: 30,
+                                    color: shown.isEmpty ? TvosTheme.secondary : Colors.white,
+                                  )
+                                : tt.titleMedium?.copyWith(color: shown.isEmpty ? cs.onSurfaceVariant : cs.onSurface),
                           ),
                         ),
                         for (var r = 0; r < rows.length; r++)
@@ -362,9 +370,13 @@ class _KeyState extends State<_Key> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tv = AppPlatform.isTvos;
     final Color fill;
     final Color ink;
-    if (_focused) {
+    if (tv) {
+      fill = _focused ? Colors.white : (widget.strong || widget.lit ? const Color(0x5CFFFFFF) : TvosTheme.glass);
+      ink = _focused ? TvosTheme.background : Colors.white;
+    } else if (_focused) {
       fill = cs.onSurface;
       ink = cs.surface;
     } else if (widget.strong || widget.lit) {
@@ -377,7 +389,7 @@ class _KeyState extends State<_Key> {
     return Expanded(
       flex: widget.flex,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 3),
+        padding: EdgeInsets.symmetric(horizontal: tv ? 6 : 3),
         child: Focus(
           focusNode: widget.focusNode,
           autofocus: widget.autofocus,
@@ -385,19 +397,61 @@ class _KeyState extends State<_Key> {
           onKeyEvent: _onKey,
           child: GestureDetector(
             onTap: widget.onTap,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 90),
-              height: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(9)),
-              child: widget.icon != null
-                  ? Icon(widget.icon, color: ink, size: 22)
-                  : Text(
-                      widget.label ?? '',
-                      style: TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.w600),
-                    ),
+            child: AnimatedScale(
+              scale: tv && _focused ? 1.08 : 1,
+              duration: const Duration(milliseconds: 140),
+              curve: Curves.easeOutCubic,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 90),
+                height: tv ? 76 : 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(tv ? 16 : 9)),
+                child: widget.icon != null
+                    ? Icon(widget.icon, color: ink, size: tv ? 36 : 22)
+                    : Text(
+                        widget.label ?? '',
+                        style: TextStyle(
+                          color: ink,
+                          fontSize: tv ? 32 : 18,
+                          fontWeight: FontWeight.w600,
+                          fontFamily: tv ? 'CupertinoSystemText' : null,
+                        ),
+                      ),
+              ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The keyboard's tray: frosted glass on Apple TV, a raised card elsewhere.
+class _Panel extends StatelessWidget {
+  final Widget child;
+  const _Panel({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!AppPlatform.isTvos) {
+      return Material(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        elevation: 12,
+        borderRadius: BorderRadius.circular(24),
+        child: child,
+      );
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(40),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 40, sigmaY: 40),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: const Color(0x8C1C2229),
+            borderRadius: BorderRadius.circular(40),
+            border: Border.all(color: TvosTheme.glassBorder),
+          ),
+          child: Material(type: MaterialType.transparency, child: child),
         ),
       ),
     );

@@ -18,7 +18,10 @@ const _barSpace = 128.0;
 /// The Search tab: a search box that opens the keyboard, and the results as
 /// covers below.
 class TvosSearch extends StatefulWidget {
-  const TvosSearch({super.key});
+  /// Bumped when the remote comes down from the tab bar: focus goes to the box.
+  final ValueNotifier<int> focusTop;
+
+  const TvosSearch({super.key, required this.focusTop});
 
   @override
   State<TvosSearch> createState() => _TvosSearchState();
@@ -27,6 +30,7 @@ class TvosSearch extends StatefulWidget {
 class _TvosSearchState extends State<TvosSearch> {
   final _query = TextEditingController();
   final _firstResult = FocusNode(debugLabel: 'tvos first result');
+  final _boxFocus = FocusNode(debugLabel: 'tvos search box');
   Timer? _debounce;
   List<Map<String, dynamic>> _results = const [];
   bool _searching = false;
@@ -35,7 +39,17 @@ class _TvosSearchState extends State<TvosSearch> {
   String? _backdropId;
 
   @override
+  void initState() {
+    super.initState();
+    widget.focusTop.addListener(_focusBox);
+  }
+
+  void _focusBox() => _boxFocus.requestFocus();
+
+  @override
   void dispose() {
+    widget.focusTop.removeListener(_focusBox);
+    _boxFocus.dispose();
     _debounce?.cancel();
     _query.dispose();
     _firstResult.dispose();
@@ -112,6 +126,7 @@ class _TvosSearchState extends State<TvosSearch> {
           child: SizedBox(
             width: 820,
             child: TvosFocusable(
+              focusNode: _boxFocus,
               scale: 1.03,
               radius: 999,
               restShadow: false,

@@ -46,6 +46,7 @@ class _TvosShellState extends State<TvosShell> {
   final _homeTop = ValueNotifier<int>(0);
   final _homeScrollTop = ValueNotifier<int>(0);
   final _libraryTop = ValueNotifier<int>(0);
+  final _searchTop = ValueNotifier<int>(0);
   final _player = AudioPlayerService();
   bool _barFocused = false;
   bool _scrolled = false;
@@ -79,6 +80,7 @@ class _TvosShellState extends State<TvosShell> {
     _homeTop.dispose();
     _homeScrollTop.dispose();
     _libraryTop.dispose();
+    _searchTop.dispose();
     super.dispose();
   }
 
@@ -138,7 +140,7 @@ class _TvosShellState extends State<TvosShell> {
       case _Tab.settings:
         tvSettingsTop.requestFocus();
       case _Tab.search:
-        _tabFocus[_tab]!.focusInDirection(TraversalDirection.down);
+        _searchTop.value++;
     }
   }
 
@@ -229,7 +231,7 @@ class _TvosShellState extends State<TvosShell> {
     Widget page(_Tab t) => switch (t) {
           _Tab.home => TvosHome(focusTop: _homeTop, scrollTop: _homeScrollTop),
           _Tab.library => TvosLibrary(focusTop: _libraryTop),
-          _Tab.search => const TvosSearch(),
+          _Tab.search => TvosSearch(focusTop: _searchTop),
           _Tab.settings => const TvosSettings(),
         };
 

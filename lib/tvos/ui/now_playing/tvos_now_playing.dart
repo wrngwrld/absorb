@@ -15,6 +15,7 @@ import '../../../tv/tv_playback.dart';
 import '../../../widgets/absorb_wave_icon.dart';
 import '../../../widgets/overlay_toast.dart';
 import '../../tvos_app.dart' show TvosMenuRoot;
+import '../../tvos_remote.dart';
 import '../tvos_backdrop.dart';
 import '../tvos_common.dart';
 import '../tvos_focus.dart';
@@ -118,6 +119,11 @@ class _TvosNowPlayingState extends State<TvosNowPlaying> {
   @override
   void dispose() {
     _tick?.cancel();
+    _scrubHold?.cancel();
+    if (TvosRemote.instance.scrub == _scrubTo) {
+      TvosRemote.instance.scrub = null;
+      TvosRemote.instance.scrubEnd = null;
+    }
     _player.removeListener(_changed);
     _sleep.removeListener(_changed);
     _playFocus.dispose();
@@ -206,6 +212,32 @@ class _TvosNowPlayingState extends State<TvosNowPlaying> {
     }
   }
 
+  /// Swipe-to-scrub: where the thumb has taken the scrubber, in seconds,
+  /// until it lifts and the book goes there.
+  double? _scrubPos;
+  double _scrubStart = 0;
+  double _scrubEnd = 0;
+  Timer? _scrubHold;
+
+  void _scrubTo(double dx) {
+    if (!_active || _scrubEnd <= _scrubStart) return;
+    final span = _scrubEnd - _scrubStart;
+    // A swipe across the surface covers about a third of the chapter.
+    final perPoint = (span / 1800).clamp(0.25, 2.0);
+    _scrubHold?.cancel();
+    setState(() => _scrubPos = ((_scrubPos ?? _position) + dx * perPoint).clamp(_scrubStart, _scrubEnd));
+  }
+
+  void _scrubDone() {
+    final to = _scrubPos;
+    if (to == null) return;
+    _seekTo(to);
+    // Held a moment, so the bar doesn't jump back before the seek lands.
+    _scrubHold = Timer(const Duration(milliseconds: 700), () {
+      if (mounted) setState(() => _scrubPos = null);
+    });
+  }
+
   void _seekTo(double seconds) {
     if (_active) {
       unawaited(_player.seekTo(Duration(milliseconds: (seconds * 1000).round())));
@@ -291,6 +323,9 @@ class _TvosNowPlayingState extends State<TvosNowPlaying> {
     final chStart = (chapter?['start'] as num?)?.toDouble() ?? 0;
     final chEnd = (chapter?['end'] as num?)?.toDouble() ?? total;
     final span = chEnd - chStart;
+    _scrubStart = chStart;
+    _scrubEnd = chEnd;
+    final shownPos = _scrubPos ?? pos;
     final speed = active ? _player.speed : 1.0;
     final playing = active && _player.isPlaying;
 
@@ -350,7 +385,17 @@ class _TvosNowPlayingState extends State<TvosNowPlaying> {
               bottom: 56,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 _Scrubber(
-                  value: span > 0 ? ((pos - chStart) / span).clamp(0, 1) : 0,
+                  value: span > 0 ? ((shownPos - chStart) / span).clamp(0, 1) : 0,
+                  onFocus: (v) {
+                    final remote = TvosRemote.instance;
+                    if (v) {
+                      remote.scrub = _scrubTo;
+                      remote.scrubEnd = _scrubDone;
+                    } else if (remote.scrub == _scrubTo) {
+                      remote.scrub = null;
+                      remote.scrubEnd = null;
+                    }
+                  },
                   onSkip: (forward) {
                     if (!active) return;
                     if (forward) {
@@ -363,7 +408,7 @@ class _TvosNowPlayingState extends State<TvosNowPlaying> {
                 ),
                 const SizedBox(height: 14),
                 Row(children: [
-                  SizedBox(width: 200, child: Text(tvosClock((pos - chStart) / speed), style: TvosTheme.small)),
+                  SizedBox(width: 200, child: Text(tvosClock((shownPos - chStart) / speed), style: TvosTheme.small)),
                   Expanded(
                     child: Text(
                       chapter?['title'] as String? ?? '',
@@ -509,8 +554,9 @@ class _Scrubber extends StatelessWidget {
   final double value;
   final ValueChanged<bool> onSkip;
   final VoidCallback onSelect;
+  final ValueChanged<bool> onFocus;
 
-  const _Scrubber({required this.value, required this.onSkip, required this.onSelect});
+  const _Scrubber({required this.value, required this.onSkip, required this.onSelect, required this.onFocus});
 
   @override
   Widget build(BuildContext context) {
@@ -518,6 +564,7 @@ class _Scrubber extends StatelessWidget {
       scale: 1,
       restShadow: false,
       onSelect: onSelect,
+      onFocusChange: onFocus,
       onKeyEvent: (_, event) {
         if (event is KeyUpEvent) return KeyEventResult.ignored;
         final k = event.logicalKey;
