@@ -307,3 +307,62 @@ Future<T?> showTvosChoice<T>(
 
 /// The key an Absorbing entry is stored under, for books and episodes.
 String tvosKeyOf(Map<String, dynamic> item) => absorbingKeyOf(item);
+
+/// Six covers across the title-safe width, as in the Apple TV app's grids.
+const tvosGridCover = 246.0;
+const tvosGridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
+  crossAxisCount: 6,
+  crossAxisSpacing: 40,
+  mainAxisSpacing: 40,
+  childAspectRatio: tvosGridCover / (tvosGridCover + 84),
+);
+
+/// A tile for things that aren't books: a series, an author, a list. A
+/// picture that lifts, with a name and a line under it.
+class TvosTile extends StatelessWidget {
+  final Widget picture;
+  final String name;
+  final String detail;
+  final VoidCallback onSelect;
+  final bool round;
+  final bool autofocus;
+  final double size;
+
+  const TvosTile({
+    super.key,
+    required this.picture,
+    required this.name,
+    required this.detail,
+    required this.onSelect,
+    this.round = false,
+    this.autofocus = false,
+    this.size = tvosGridCover,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = round ? size / 2 : 14.0;
+    return SizedBox(
+      width: size,
+      child: Column(
+        crossAxisAlignment: round ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+        children: [
+          TvosFocusable(
+            card: true,
+            autofocus: autofocus,
+            radius: radius,
+            onSelect: onSelect,
+            builder: (context, focused) => ClipRRect(
+              borderRadius: BorderRadius.circular(radius),
+              child: SizedBox.square(dimension: size, child: picture),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TvosTheme.tileTitle),
+          const SizedBox(height: 4),
+          Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: TvosTheme.tileSubtitle),
+        ],
+      ),
+    );
+  }
+}

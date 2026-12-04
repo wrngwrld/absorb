@@ -93,8 +93,11 @@ playpause). See `lib/tvos/tvos_debug_remote.dart`.
 
 Status:
 - Milestone 1 (shell, focus, backdrop, Home, Now Playing): done and checked in the simulator.
-- Milestone 2 (Library, book and podcast details): to do. Library, Search and Settings still
-  show the Android TV pages (`_OldPage` in the shell), and Details opens `TvBookScreen`.
+- Milestone 2 (Library, book and podcast details): done, checked in the simulator except podcast
+  episodes. `library/tvos_library.dart` (books grid with paging and sort, series, authors, lists),
+  `book/tvos_book_page.dart` (details page, episode list, series/author/list grids). `openTvBook`
+  redirects to the new page on tvOS. Search and Settings still show the Android TV pages
+  (`_OldPage` in the shell).
 - Milestone 3 (Search, Settings, Sign-in): to do.
 - Milestone 4 (polish and a device pass): to do. Open items:
   - "Continue", "Play" and "left" are untranslated in some languages (existing tv* strings).

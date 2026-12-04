@@ -12,6 +12,7 @@ import '../services/ebook_cache.dart';
 import '../services/narrated_books.dart';
 import '../services/narration_service.dart';
 import '../utils/app_platform.dart';
+import '../tvos/ui/book/tvos_book_page.dart' show openTvosBook;
 import '../widgets/ebook_router.dart';
 import 'tv_cover_tile.dart';
 import 'tv_browse.dart';
@@ -23,6 +24,11 @@ import 'tv_playback.dart' show tvCoverColor;
 void openTvBook(BuildContext context, Map<String, dynamic> item) {
   final id = item['id'] as String?;
   if (id == null) return;
+  // Apple TV has its own page.
+  if (AppPlatform.isTvos) {
+    openTvosBook(context, item);
+    return;
+  }
   Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => TvBookScreen(itemId: id, preview: item),
