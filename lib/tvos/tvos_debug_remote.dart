@@ -46,6 +46,17 @@ abstract final class TvosDebugRemote {
         await Future<void>.delayed(const Duration(milliseconds: 350));
       }
       request.response.write('ok\n');
+    } else if (parts.length == 2 && parts[0] == 'swipe') {
+      // /swipe/<dx>: a horizontal swipe of that many touch points.
+      final dx = double.tryParse(parts[1]) ?? 0;
+      final remote = TvosRemote.instance;
+      remote.handleMessage({'type': 'started', 'x': 500.0, 'y': 500.0});
+      for (var i = 1; i <= 10; i++) {
+        remote.handleMessage({'type': 'move', 'x': 500.0 + dx * i / 10, 'y': 500.0});
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+      }
+      remote.handleMessage({'type': 'ended', 'x': 500.0 + dx, 'y': 500.0});
+      request.response.write('ok\n');
     } else {
       request.response.statusCode = HttpStatus.notFound;
     }

@@ -39,6 +39,14 @@ class TvosRemote {
   final touch = ValueNotifier<Offset>(Offset.zero);
   static const _tiltTravel = 260.0;
 
+  /// While set, a horizontal swipe calls this with how far the thumb moved
+  /// (touch points) instead of stepping focus: the scrubber's swipe-to-scrub.
+  /// [scrubEnd] hears the lift.
+  void Function(double dx)? scrub;
+  VoidCallback? scrubEnd;
+  double _scrubX = 0;
+  bool _scrubbing = false;
+
   static const _repeatInterval = Duration(milliseconds: 60);
   static const _fallbackStep = 400.0;
   static const _stepExtraTravel = 155.0;
@@ -96,6 +104,8 @@ class TvosRemote {
   void _begin(double x, double y) {
     _cancelGlide();
     _active = true;
+    _scrubX = x;
+    _scrubbing = false;
     _startX = _anchorX = x;
     _startY = _anchorY = y;
     _lastAxis = null;
@@ -113,6 +123,14 @@ class TvosRemote {
       ((x - _startX) / _tiltTravel).clamp(-1.0, 1.0),
       ((y - _startY) / _tiltTravel).clamp(-1.0, 1.0),
     );
+    if (scrub != null) {
+      if (!_scrubbing && (x - _startX).abs() > 30 && (x - _startX).abs() > (y - _startY).abs()) _scrubbing = true;
+      if (_scrubbing) {
+        scrub!(x - _scrubX);
+        _scrubX = x;
+        return;
+      }
+    }
     final now = DateTime.now();
     _samples.add((t: now, x: x, y: y));
     _samples.removeWhere((s) => s.t.isBefore(now.subtract(_velocityWindow)));
@@ -189,6 +207,12 @@ class TvosRemote {
   }
 
   void _end() {
+    if (_scrubbing) {
+      _scrubbing = false;
+      _reset();
+      scrubEnd?.call();
+      return;
+    }
     final key = _lastKey;
     final glide = _shouldGlide();
     _reset();
