@@ -10,15 +10,15 @@ import '../../providers/library_provider.dart';
 import '../../services/audio_player_service.dart';
 import '../../tv/tv_home_screen.dart' show tvFocusTabs, tvPlayerRequest;
 import '../../tv/tv_night_mode.dart';
-import '../../tv/tv_search_screen.dart';
-import '../../tv/tv_shell.dart' show TvSettingsPage, tvSettingsTop;
+import '../../tv/tv_shell.dart' show tvSettingsTop;
 import '../../widgets/absorb_wave_icon.dart';
 import '../../widgets/remote_ok.dart';
 import '../tvos_app.dart';
 import 'home/tvos_home.dart';
 import 'library/tvos_library.dart';
+import 'search/tvos_search.dart';
+import 'settings/tvos_settings.dart';
 import 'now_playing/tvos_now_playing.dart';
-import 'tvos_backdrop.dart';
 import 'tvos_common.dart';
 import 'tvos_focus.dart';
 import 'tvos_theme.dart';
@@ -229,8 +229,8 @@ class _TvosShellState extends State<TvosShell> {
     Widget page(_Tab t) => switch (t) {
           _Tab.home => TvosHome(focusTop: _homeTop, scrollTop: _homeScrollTop),
           _Tab.library => TvosLibrary(focusTop: _libraryTop),
-          _Tab.search => const _OldPage(child: TvSearchScreen()),
-          _Tab.settings => const _OldPage(child: TvSettingsPage()),
+          _Tab.search => const TvosSearch(),
+          _Tab.settings => const TvosSettings(),
         };
 
     return TvosMenuRoot(
@@ -332,18 +332,6 @@ class _TvosShellState extends State<TvosShell> {
       ),
     );
   }
-}
-
-/// The Android TV pages not yet redone for Apple TV, over the dark canvas.
-class _OldPage extends StatelessWidget {
-  final Widget child;
-  const _OldPage({required this.child});
-
-  @override
-  Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
-        const TvosBackdrop(itemId: null),
-        Padding(padding: const EdgeInsets.only(top: tvosBarSpace), child: child),
-      ]);
 }
 
 /// The frosted capsule the tabs sit in.

@@ -11,6 +11,8 @@ import '../services/audio_player_service.dart';
 import '../main.dart' show rootNavigatorKey;
 import '../services/api_service.dart';
 import '../services/scoped_prefs.dart';
+import '../tvos/ui/signin/tvos_signin.dart';
+import '../utils/app_platform.dart';
 import 'tv_login_screen.dart';
 import '../services/server_backend.dart';
 import '../services/tv_pairing.dart';
@@ -180,6 +182,17 @@ class _TvPairScreenState extends State<TvPairScreen> {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final server = _server;
+
+    if (AppPlatform.isTvos) {
+      return TvosPairView(
+        server: server,
+        busy: _starting || _signingIn,
+        onRetry: _start,
+        onSignInHere: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const TvLoginScreen()),
+        ),
+      );
+    }
 
     Widget code;
     if (_starting || _signingIn) {

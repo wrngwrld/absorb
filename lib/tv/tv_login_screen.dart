@@ -6,6 +6,8 @@ import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
 import '../services/server_backend.dart';
 import '../utils/server_url.dart';
+import '../tvos/ui/signin/tvos_signin.dart';
+import '../utils/app_platform.dart';
 import 'tv_focusable.dart';
 import 'tv_text_field.dart';
 
@@ -80,6 +82,18 @@ class _TvLoginScreenState extends State<TvLoginScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    if (AppPlatform.isTvos) {
+      return TvosLoginView(
+        server: _server,
+        username: _username,
+        password: _password,
+        backend: _backend,
+        onBackend: (b) => setState(() => _backend = b),
+        busy: _busy,
+        error: _error,
+        onSignIn: _signIn,
+      );
+    }
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
