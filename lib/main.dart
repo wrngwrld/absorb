@@ -71,6 +71,7 @@ import 'widgets/overlay_toast.dart';
 import 'services/wording.dart';
 import 'utils/app_platform.dart';
 import 'tvos/tvos_app.dart';
+import 'tvos/ui/tvos_shell.dart';
 import 'screens/login_screen.dart';
 import 'screens/app_shell.dart';
 import 'widgets/auth_loading_screen.dart';
@@ -641,7 +642,7 @@ class AbsorbApp extends StatelessWidget {
                             valueListenable: TvPip.inPip,
                             builder: (context, pip, _) => Stack(children: [
                               Offstage(offstage: pip, child: TickerMode(enabled: !pip, child: child!)),
-                              if (!pip) const TvFocusRing(),
+                              if (!pip && !AppPlatform.isTvos) const TvFocusRing(),
                               if (pip) const Positioned.fill(child: TvPipView()),
                             ]),
                           ),
@@ -1177,7 +1178,8 @@ class _AuthGateState extends State<AuthGate> {
 
     if (AppPlatform.isTv) {
       if (auth.isAuthenticated) {
-        return TvShell(key: ValueKey(UserAccountService().activeScopeKey));
+        final key = ValueKey(UserAccountService().activeScopeKey);
+        return AppPlatform.isTvos ? TvosShell(key: key) : TvShell(key: key);
       }
       // Signed out, nothing of the account stays on the Apple TV home screen.
       TvosTopShelf.instance.clear();

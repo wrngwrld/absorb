@@ -414,6 +414,14 @@ class _TvShellState extends State<TvShell> {
 /// The first control in Settings, where down from the bar lands.
 final tvSettingsTop = FocusNode(debugLabel: 'tv settings top');
 
+/// The settings page on its own, for the Apple TV shell.
+class TvSettingsPage extends StatelessWidget {
+  const TvSettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _TvSettings();
+}
+
 class _TvSettings extends StatelessWidget {
   const _TvSettings({super.key});
 

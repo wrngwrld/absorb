@@ -33,6 +33,12 @@ class TvosRemote {
 
   static const _channel = BasicMessageChannel<Object?>('flutter/gamepadtouchevent', JSONMessageCodec());
 
+  /// Where the thumb rests on the touch surface while it is down, from
+  /// (-1, -1) to (1, 1) around where it landed; zero when lifted. The
+  /// focused card tilts toward it, as on the tvOS home screen.
+  final touch = ValueNotifier<Offset>(Offset.zero);
+  static const _tiltTravel = 260.0;
+
   static const _repeatInterval = Duration(milliseconds: 60);
   static const _fallbackStep = 400.0;
   static const _stepExtraTravel = 155.0;
@@ -62,6 +68,9 @@ class TvosRemote {
       return null;
     });
   }
+
+  /// A message as the remote's channel would bring it (the debug remote).
+  void handleMessage(Map<Object?, Object?> m) => _handle(m);
 
   void _handle(Map<Object?, Object?> m) {
     final x = (m['x'] as num?)?.toDouble();
@@ -100,6 +109,10 @@ class TvosRemote {
 
   void _move(double x, double y) {
     if (!_active) return;
+    touch.value = Offset(
+      ((x - _startX) / _tiltTravel).clamp(-1.0, 1.0),
+      ((y - _startY) / _tiltTravel).clamp(-1.0, 1.0),
+    );
     final now = DateTime.now();
     _samples.add((t: now, x: x, y: y));
     _samples.removeWhere((s) => s.t.isBefore(now.subtract(_velocityWindow)));
@@ -208,6 +221,7 @@ class TvosRemote {
 
   void _reset() {
     _active = false;
+    touch.value = Offset.zero;
     _lastAxis = null;
     _lastStepAt = null;
     _lastKey = null;

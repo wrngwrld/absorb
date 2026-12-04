@@ -13,6 +13,7 @@ import '../tv/tv_cover_tile.dart';
 import '../tv/tv_home_screen.dart';
 import '../utils/absorbing_list.dart';
 import '../utils/app_platform.dart';
+import 'tvos_debug_remote.dart';
 import 'tvos_remote.dart';
 
 /// Apple TV glue. Everything here is a no-op outside the tvOS build.
@@ -29,6 +30,7 @@ abstract final class TvosApp {
     // A TV has only the remote: focus always shows.
     FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
     TvosRemote.instance.start();
+    unawaited(TvosDebugRemote.start());
   }
 }
 
