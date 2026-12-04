@@ -39,6 +39,7 @@ A modern audiobookshelf client with a card-based player experience.
 - **Audible ratings** — see star ratings from Audible on your books
 - **Auto-play next** — automatically continue to the next book in a series or next podcast episode
 - **Android Auto & Apple CarPlay** — browse and listen from your car
+- **Apple TV** — a native tvOS app made for the Siri Remote (this fork, see [Apple TV](#apple-tv))
 - **Chromecast** — cast playback to Google Cast devices (Android only)
 - **Custom headers** — add custom HTTP headers for reverse proxy setups
 - **OIDC/SSO login** — OpenID Connect support alongside standard auth
@@ -90,6 +91,12 @@ TestFlight is the iOS alpha track, matching GitHub pre-releases. Builds are more
 
 Alpha `.ipa` files are included in GitHub pre-releases alongside the Android APK. If you know how to sideload IPAs (via AltStore, Sideloadly, etc.), you can grab the latest alpha build from the [releases page](../../releases). For most users, TestFlight is easier - automatic updates and no sideloading setup.
 
+## Apple TV
+
+This fork runs Absorb on Apple TV, with screens made for the Siri Remote in the style of the Apple TV and Music apps: a floating tab bar (Home, Library, Search, Settings), a Home with the book you're on and your shelves, a Library of books, series, authors and lists, book and podcast pages, and a Now Playing screen with chapters, scrubbing, speed, sleep timer and bookmarks. Sign in by scanning a QR code with the Absorb phone app, or type the details on the TV. The Top Shelf shows Continue Listening.
+
+It isn't on the App Store. Build it yourself or make an unsigned `.ipa` to sideload; the steps, and what isn't on Apple TV (downloads, the ebook reader, CarPlay and Siri), are in [`tvos/README.md`](tvos/README.md). It needs tvOS 15 or newer.
+
 ## Android Auto
 
 Absorb supports Android Auto for browsing and listening from your car. If you are using the github version, you'll need to enable unknown sources in Android Auto:
@@ -104,7 +111,7 @@ Absorb supports Android Auto for browsing and listening from your car. If you ar
 ## Requirements
 
 - An [audiobookshelf](https://www.audiobookshelf.org/) server (self-hosted)
-- Android 7.0+ / iOS 16+
+- Android 7.0+ / iOS 16+ / tvOS 15+ (Apple TV, built from source)
 
 ## License
 
