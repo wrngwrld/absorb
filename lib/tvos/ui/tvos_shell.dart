@@ -9,7 +9,6 @@ import '../../providers/auth_provider.dart';
 import '../../providers/library_provider.dart';
 import '../../services/audio_player_service.dart';
 import '../../tv/tv_home_screen.dart' show tvFocusTabs, tvPlayerRequest;
-import '../../tv/tv_library_screen.dart';
 import '../../tv/tv_night_mode.dart';
 import '../../tv/tv_search_screen.dart';
 import '../../tv/tv_shell.dart' show TvSettingsPage, tvSettingsTop;
@@ -17,6 +16,7 @@ import '../../widgets/absorb_wave_icon.dart';
 import '../../widgets/remote_ok.dart';
 import '../tvos_app.dart';
 import 'home/tvos_home.dart';
+import 'library/tvos_library.dart';
 import 'now_playing/tvos_now_playing.dart';
 import 'tvos_backdrop.dart';
 import 'tvos_common.dart';
@@ -45,6 +45,7 @@ class _TvosShellState extends State<TvosShell> {
   final _barScope = FocusScopeNode(debugLabel: 'tvos bar');
   final _homeTop = ValueNotifier<int>(0);
   final _homeScrollTop = ValueNotifier<int>(0);
+  final _libraryTop = ValueNotifier<int>(0);
   final _player = AudioPlayerService();
   bool _barFocused = false;
   bool _scrolled = false;
@@ -77,6 +78,7 @@ class _TvosShellState extends State<TvosShell> {
     _barScope.dispose();
     _homeTop.dispose();
     _homeScrollTop.dispose();
+    _libraryTop.dispose();
     super.dispose();
   }
 
@@ -132,7 +134,7 @@ class _TvosShellState extends State<TvosShell> {
       case _Tab.home:
         _homeTop.value++;
       case _Tab.library:
-        tvFocusLibraryTop?.call();
+        _libraryTop.value++;
       case _Tab.settings:
         tvSettingsTop.requestFocus();
       case _Tab.search:
@@ -226,7 +228,7 @@ class _TvosShellState extends State<TvosShell> {
 
     Widget page(_Tab t) => switch (t) {
           _Tab.home => TvosHome(focusTop: _homeTop, scrollTop: _homeScrollTop),
-          _Tab.library => const _OldPage(child: TvLibraryScreen()),
+          _Tab.library => TvosLibrary(focusTop: _libraryTop),
           _Tab.search => const _OldPage(child: TvSearchScreen()),
           _Tab.settings => const _OldPage(child: TvSettingsPage()),
         };
