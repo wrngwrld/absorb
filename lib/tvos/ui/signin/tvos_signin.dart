@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../main.dart' show applyTrustAllCerts, trustAllCertsNotifier;
+import '../../../services/audio_player_service.dart' show PlayerSettings;
 import '../../../services/server_backend.dart';
 import '../../../services/tv_pairing.dart';
 import '../../../tv/tv_keyboard.dart';
@@ -101,6 +103,8 @@ class TvosPairView extends StatelessWidget {
                 label: l.tvSignInHere,
                 onSelect: onSignInHere,
               ),
+              const SizedBox(height: 18),
+              const _TrustCertificates(),
             ]),
           ),
           const SizedBox(width: 100),
@@ -192,12 +196,34 @@ class TvosLoginView extends StatelessWidget {
                 label: l.loginSignIn,
                 onSelect: busy ? null : onSignIn,
               ),
+              const SizedBox(height: 18),
+              const _TrustCertificates(),
             ]),
           ),
         ),
       ),
     );
   }
+}
+
+/// For a server behind a private certificate, which can't be reached to sign
+/// in until it is trusted. Counts from the next connection.
+class _TrustCertificates extends StatelessWidget {
+  const _TrustCertificates();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: trustAllCertsNotifier,
+        builder: (context, trust, _) => TvosButton(
+          icon: trust ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+          label: AppLocalizations.of(context)!.trustAllCertificates,
+          fontSize: 22,
+          onSelect: () {
+            applyTrustAllCerts(!trust);
+            PlayerSettings.setTrustAllCerts(!trust);
+          },
+        ),
+      );
 }
 
 /// A text box that opens the on-screen keyboard on OK.

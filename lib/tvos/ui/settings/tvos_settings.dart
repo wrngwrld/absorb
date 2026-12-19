@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../main.dart' show applyTrustAllCerts, trustAllCertsNotifier;
 import '../../../providers/auth_provider.dart';
 import '../../../providers/library_provider.dart';
 import '../../../services/api_service.dart';
@@ -256,6 +257,28 @@ class _TvosSettingsState extends State<TvosSettings> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
                   child: Text(l.tvAutoNightHint, style: TvosTheme.tileSubtitle),
+                ),
+                _Header(l.sectionAdvanced),
+                ValueListenableBuilder<bool>(
+                  valueListenable: trustAllCertsNotifier,
+                  builder: (context, trust, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    // Above the row: it is the last one, and the remote can't scroll past it.
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 14),
+                      child: Text(
+                        trust ? l.trustAllCertificatesOnSubtitle : l.trustAllCertificatesOffSubtitle,
+                        style: TvosTheme.tileSubtitle,
+                      ),
+                    ),
+                    _Row(
+                      icon: trust ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                      title: l.trustAllCertificates,
+                      onSelect: () {
+                        applyTrustAllCerts(!trust);
+                        PlayerSettings.setTrustAllCerts(!trust);
+                      },
+                    ),
+                  ]),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 44, 8, 0),

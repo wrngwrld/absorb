@@ -32,10 +32,14 @@ abstract final class AppPlatform {
   /// the desktop OSes run without them and take the web code paths.
   static bool get lacksPhonePlugins => isWeb || isDesktop;
 
-  /// No downloads and no offline mode: the browser, and the computers the
-  /// download code has not been tried on. Phones and Windows have both. An
-  /// Apple TV only offers storage the system may purge, so it has neither.
-  static bool get lacksDownloads => isWeb || isTvos || (isDesktop && !isWindows);
+  /// No downloads: the browser, the computers the download code has not been
+  /// tried on, and Apple TV, which only offers storage the system may purge.
+  /// Phones and Windows have them.
+  static bool get lacksDownloads => lacksOfflineMode || isTvos;
+
+  /// No offline mode either. Apple TV keeps it: going offline is what starts
+  /// the pings that bring the app back when the server answers again.
+  static bool get lacksOfflineMode => isWeb || (isDesktop && !isWindows);
 
   /// The iPhone-only extras an Apple TV has no native side for: downloads,
   /// CarPlay, Siri, home screen widgets, quick actions, notifications, app

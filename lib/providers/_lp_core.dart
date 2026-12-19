@@ -312,7 +312,7 @@ mixin _CoreMixin on ChangeNotifier, _StateMixin {
   // ── Offline mode ──
 
   Future<void> setManualOffline(bool value) async {
-    if (AppPlatform.lacksDownloads) {
+    if (AppPlatform.lacksOfflineMode) {
       _manualOffline = false;
       _networkOffline = false;
       return;
@@ -352,7 +352,7 @@ mixin _CoreMixin on ChangeNotifier, _StateMixin {
   }
 
   Future<void> restoreOfflineMode() async {
-    if (AppPlatform.lacksDownloads) {
+    if (AppPlatform.lacksOfflineMode) {
       _manualOffline = false;
       _networkOffline = false;
       return;
@@ -416,7 +416,7 @@ mixin _CoreMixin on ChangeNotifier, _StateMixin {
   }
 
   void setNetworkOffline(bool offline) {
-    if (AppPlatform.lacksDownloads) {
+    if (AppPlatform.lacksOfflineMode) {
       _networkOffline = false;
       AudioPlayerService().setKnownOffline(false);
       return;
@@ -467,7 +467,7 @@ mixin _CoreMixin on ChangeNotifier, _StateMixin {
   }
 
   void _buildOfflineSections() {
-    if (AppPlatform.lacksDownloads) {
+    if (AppPlatform.lacksOfflineMode) {
       _personalizedSections = [];
       _errorMessage = null;
       _isLoading = false;

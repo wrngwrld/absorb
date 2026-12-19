@@ -238,7 +238,7 @@ class LibraryProvider extends ChangeNotifier
 
         _buildProgressMap(auth);
 
-        if (!AppPlatform.lacksDownloads && !auth.serverReachable) {
+        if (!AppPlatform.lacksOfflineMode && !auth.serverReachable) {
           debugPrint(
               '[Library] Server not reachable — going offline with ${_libraries.length} libraries '
               '(fromCache=$_librariesFromCache selected=$_selectedLibraryId)');
